@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What's Your Dirt DNA? | Monster Energy</title>
+    <meta name="description" content="Find out which 2-wheel off-road discipline matches your chaos level. MX, FMX, Rally Raid, or Speedway?">
+    
+    <!-- Open Graph for sharing -->
+    <meta property="og:title" content="What's Your Dirt DNA?">
+    <meta property="og:description" content="Find out which 2-wheel discipline matches your chaos level.">
+    <meta property="og:type" content="website">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #000;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header-bar {
+            background: linear-gradient(to right, #22c55e, #16a34a);
+            padding: 2px;
+        }
+
+        .header-content {
+            background: #000;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .header-content h1 {
+            font-size: clamp(1.75rem, 5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .header-content h1 span {
+            color: #22c55e;
+        }
+
+        .header-content p {
+            color: #22c55e;
+            font-size: 0.875rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+
+        .centered {
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Landing page */
+        .landing-text {
+            color: #9ca3af;
+            font-size: 1.125rem;
+            margin-bottom: 32px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .button-stack {
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #22c55e;
+            color: #000;
+            font-weight: 700;
+            font-size: 1.25rem;
+            padding: 16px 24px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #4ade80;
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: transparent;
+            color: #22c55e;
+            font-weight: 700;
+            font-size: 1.25rem;
+            padding: 16px 24px;
+            border: 2px solid #22c55e;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #22c55e;
+            color: #000;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            width: 100%;
+            background: transparent;
+            color: #9ca3af;
+            font-weight: 700;
+            padding: 12px 24px;
+            border: 2px solid #52525b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-ghost:hover {
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        /* Discipline grid */
+        .discipline-grid {
+            margin-top: 48px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            text-align: center;
+        }
+
+        .discipline-grid .label {
+            color: #22c55e;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .discipline-grid .sublabel {
+            color: #6b7280;
+            font-size: 0.75rem;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 16px;
+            text-align: center;
+            color: #52525b;
+            font-size: 0.875rem;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            height: 4px;
+            background: #27272a;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #22c55e;
+            transition: width 0.3s ease;
+        }
+
+        /* Question header */
+        .question-header {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-counter {
+            color: #22c55e;
+            font-weight: 700;
+        }
+
+        .quiz-label {
+            color: #52525b;
+            font-size: 0.875rem;
+        }
+
+        /* Question */
+        .question-text {
+            font-size: clamp(1.25rem, 4vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+
+        /* Answers */
+        .answers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .answer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px;
+            background: transparent;
+            border: 2px solid #3f3f46;
+            color: #d1d5db;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: #22c55e;
+            color: #fff;
+        }
+
+        .answer-btn.selected {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.2);
+            color: #fff;
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        .answer-btn.faded {
+            opacity: 0.5;
+        }
+
+        .answer-letter {
+            color: #22c55e;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        /* Results */
+        .result-title {
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 900;
+            color: #22c55e;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .result-box {
+            background: #18181b;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-left: 4px solid #22c55e;
+        }
+
+        .result-box p {
+            color: #d1d5db;
+            line-height: 1.7;
+        }
+
+        .athletes-section {
+            margin-bottom: 32px;
+        }
+
+        .section-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+        }
+
+        .athletes-list {
+            font-weight: 700;
+        }
+
+        /* Scores grid */
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #22c55e;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        /* Share box */
+        .share-box {
+            background: #27272a;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .share-box .label {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .share-box .share-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LANDING SCREEN -->
+        <div id="landing-screen" class="screen active">
+            <div class="header-bar">
+                <div class="header-content">
+                    <h1>WHAT'S YOUR <span>DIRT DNA</span>?</h1>
+                </div>
+            </div>
+            
+            <div class="main-content centered">
+                <p class="landing-text">
+                    10 questions. No bullshit. Find out which 2-wheel discipline matches your chaos level.
+                </p>
+                
+                <div class="button-stack">
+                    <button class="btn-primary" onclick="startQuiz(1)">QUIZ 1: DIRT DNA</button>
+                    <button class="btn-secondary" onclick="startQuiz(2)">QUIZ 2: FIND YOUR RACE</button>
+                </div>
+                
+                <div class="discipline-grid">
+                    <div>
+                        <div class="label">MX</div>
+                        <div class="sublabel">MXGP</div>
+                    </div>
+                    <div>
+                        <div class="label">FMX</div>
+                        <div class="sublabel">FREESTYLE</div>
+                    </div>
+                    <div>
+                        <div class="label">RALLY</div>
+                        <div class="sublabel">DAKAR</div>
+                    </div>
+                    <div>
+                        <div class="label">SPEEDWAY</div>
+                        <div class="sublabel">SGP</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer">🟢⚫ MONSTER ENERGY</div>
+        </div>
+
+        <!-- QUESTION SCREEN -->
+        <div id="question-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div class="question-header">
+                <span class="question-counter" id="question-counter">1/10</span>
+                <span class="quiz-label" id="quiz-label">DIRT DNA</span>
+            </div>
+            
+            <div class="main-content">
+                <h2 class="question-text" id="question-text"></h2>
+                <div class="answers-container" id="answers-container"></div>
+            </div>
+            
+            <div class="footer">🟢⚫ MONSTER ENERGY</div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="results-screen" class="screen">
+            <div class="header-bar">
+                <div class="header-content">
+                    <p>YOU ARE</p>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <h1 class="result-title" id="result-title"></h1>
+                
+                <div class="result-box">
+                    <p id="result-description"></p>
+                </div>
+                
+                <div class="athletes-section">
+                    <p class="section-label">ATHLETES LIKE YOU:</p>
+                    <p class="athletes-list" id="result-athletes"></p>
+                </div>
+                
+                <div>
+                    <p class="section-label">YOUR SCORES:</p>
+                    <div class="scores-grid" id="scores-grid"></div>
+                </div>
+                
+                <div class="share-box">
+                    <p class="label">SHARE:</p>
+                    <p class="share-text" id="share-text"></p>
+                </div>
+                
+                <div class="button-stack" style="margin-top: auto;">
+                    <button class="btn-primary" onclick="shareResult()">SHARE RESULT</button>
+                    <button class="btn-ghost" onclick="resetQuiz()">TRY AGAIN</button>
+                </div>
+            </div>
+            
+            <div class="footer">🟢⚫ MONSTER ENERGY</div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quiz1Questions = [
+            {
+                q: "It's Saturday night and things are dying. You:",
+                answers: [
+                    { text: "Already scouting the next move. Somewhere else. Somewhere better.", scores: { rally: 1 } },
+                    { text: "Lock in on whoever's got the best energy and ride that wave.", scores: { mx: 1 } },
+                    { text: "Become the chaos. Someone's doing something stupid and it's probably you.", scores: { fmx: 1 } },
+                    { text: "Bounced an hour ago. Sunday's got plans and they start early.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "You've got one story people tell about you forever. It's:",
+                answers: [
+                    { text: "That time you disappeared for two weeks and came back with a story no one believes.", scores: { rally: 1 } },
+                    { text: "Something so unhinged it became legendary. Still gets brought up at parties.", scores: { fmx: 1 } },
+                    { text: "A proper battle. You against someone else. You came out on top.", scores: { mx: 1 } },
+                    { text: "That one moment where everything was on the line and you just... nailed it. No hesitation.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "Phone's at 3%. You:",
+                answers: [
+                    { text: "Already sorted. Backup battery. Who runs out of charge?", scores: { mx: 1 } },
+                    { text: "Couldn't care less. Wasn't looking at it anyway.", scores: { rally: 1 } },
+                    { text: "Need to get this one clip first. Then it can die.", scores: { fmx: 1 } },
+                    { text: "Been on 3% for two hours. It'll hold. It always holds.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "What hits harder?",
+                answers: [
+                    { text: "Losing because YOU screwed up.", scores: { mx: 1 } },
+                    { text: "Winning and nobody was watching.", scores: { fmx: 1 } },
+                    { text: "DNF. Didn't. Finish.", scores: { rally: 1 } },
+                    { text: "Sitting there waiting while someone else gets their shot.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "Your mate needs help moving. You:",
+                answers: [
+                    { text: "Already confirmed. Weirdly good at making things fit in vans.", scores: { rally: 1 } },
+                    { text: "Roll up late but carry the heaviest thing solo to balance the karma.", scores: { speedway: 1 } },
+                    { text: "Negotiate. Helping, yes. But you're choosing the food after.", scores: { fmx: 1 } },
+                    { text: "There in body. But it's getting done YOUR way - one trip or we riot.", scores: { mx: 1 } }
+                ]
+            },
+            {
+                q: "A full week. No work. No plans. You:",
+                answers: [
+                    { text: "Book something dumb and last-minute. Somewhere you've never hit.", scores: { rally: 1 } },
+                    { text: "Finally lock in on that project that's been sitting there.", scores: { mx: 1 } },
+                    { text: "Sleep. Then by Wednesday something chaotic will find you.", scores: { fmx: 1 } },
+                    { text: "Week was planned before it started. Training doesn't schedule itself.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "Someone cuts you off in traffic. Real talk:",
+                answers: [
+                    { text: "Annoyed for a second. Already thinking about something else.", scores: { rally: 1 } },
+                    { text: "IMMEDIATE rage. Then completely fine 30 seconds later.", scores: { fmx: 1 } },
+                    { text: "Didn't notice. You were already past them somehow.", scores: { speedway: 1 } },
+                    { text: "Noted. Filed. You'll remember that face.", scores: { mx: 1 } }
+                ]
+            },
+            {
+                q: "Best thing someone could say about you:",
+                answers: [
+                    { text: '"Absolutely unshakeable."', scores: { speedway: 1 } },
+                    { text: '"Completely mental but somehow it works."', scores: { fmx: 1 } },
+                    { text: '"Doesn\'t know the meaning of quit."', scores: { rally: 1 } },
+                    { text: '"Makes impossible shit look easy."', scores: { mx: 1 } }
+                ]
+            },
+            {
+                q: "Group chat arguing about where to eat. You:",
+                answers: [
+                    { text: "Already walking somewhere. They'll figure it out or starve.", scores: { rally: 1 } },
+                    { text: "Don't care WHERE. Just DECIDE so we can GO.", scores: { speedway: 1 } },
+                    { text: "Pushing hard for the place everyone says is too far.", scores: { fmx: 1 } },
+                    { text: "Made a call 10 minutes ago. Still waiting on these clowns.", scores: { mx: 1 } }
+                ]
+            },
+            {
+                q: "IKEA furniture. Your method:",
+                answers: [
+                    { text: "Instructions. Every page. No improvisation.", scores: { mx: 1 } },
+                    { text: "Picture on the box. That's the instructions.", scores: { fmx: 1 } },
+                    { text: "Start building. Fix it when it's wrong.", scores: { rally: 1 } },
+                    { text: "Done this one before. Muscle memory activated.", scores: { speedway: 1 } }
+                ]
+            }
+        ];
+
+        const quiz2Questions = [
+            {
+                q: "You're winning. Opponent's losing their head. You:",
+                answers: [
+                    { text: "Don't even look at them. Keep executing.", scores: { mx: 1 } },
+                    { text: "FEED on it. Their frustration is your fuel.", scores: { speedway: 1 } },
+                    { text: "Genuinely didn't notice. Locked in on your own game.", scores: { rally: 1 } },
+                    { text: "Ease off slightly. More fun when it's close.", scores: { fmx: 1 } }
+                ]
+            },
+            {
+                q: "Alarm didn't go off. You're late. You:",
+                answers: [
+                    { text: "Skip everything. Still make it. Slightly feral.", scores: { speedway: 1 } },
+                    { text: "Accept the L. Rushing makes mistakes.", scores: { rally: 1 } },
+                    { text: "Wasn't using an alarm. Internal clock doesn't miss.", scores: { mx: 1 } },
+                    { text: 'Text "5 mins" knowing it\'s 15. Commit to the lie completely.', scores: { fmx: 1 } }
+                ]
+            },
+            {
+                q: "Job needs doing. Nobody knows how. You:",
+                answers: [
+                    { text: "Figure it out yourself. YouTube. Trial and error. Whatever works.", scores: { rally: 1 } },
+                    { text: "Find someone who knows. Why struggle when you don't have to?", scores: { mx: 1 } },
+                    { text: "Hand up immediately. Details are a later problem.", scores: { fmx: 1 } },
+                    { text: "Wait. See if someone steps up. Then do it better.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "Your relationship with plans:",
+                answers: [
+                    { text: "Non-negotiable. Failing to prepare is preparing to fail.", scores: { mx: 1 } },
+                    { text: "Loose framework. Adapt when reality hits.", scores: { rally: 1 } },
+                    { text: "Plans are for people who can't improvise.", scores: { fmx: 1 } },
+                    { text: "Plan the critical bits. Wing everything else.", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "You're at a show. Where are you?",
+                answers: [
+                    { text: "Good sightlines. Room to move. Optimal position.", scores: { mx: 1 } },
+                    { text: "Front. Always front. Barrier or nothing.", scores: { speedway: 1 } },
+                    { text: "Near the bar. Can hear fine from here.", scores: { rally: 1 } },
+                    { text: "Wherever the crew is. The show's secondary.", scores: { fmx: 1 } }
+                ]
+            },
+            {
+                q: "Someone's showing off and it's WORKING. You:",
+                answers: [
+                    { text: "Respect. They earned it. Now you want to be better.", scores: { mx: 1 } },
+                    { text: "Low-key irritated. Won't show it though.", scores: { speedway: 1 } },
+                    { text: "Already calculating how to top it.", scores: { fmx: 1 } },
+                    { text: "Unbothered. Different lanes.", scores: { rally: 1 } }
+                ]
+            },
+            {
+                q: "How do you feel about being alone?",
+                answers: [
+                    { text: "Prefer it sometimes. No compromises. No drag.", scores: { rally: 1 } },
+                    { text: "Good for a while. Then need the energy back.", scores: { fmx: 1 } },
+                    { text: "Best ideas come alone. Execution needs the squad.", scores: { mx: 1 } },
+                    { text: "Hate it. What's the point if there's no one to share it?", scores: { speedway: 1 } }
+                ]
+            },
+            {
+                q: "Properly lost. No signal. You:",
+                answers: [
+                    { text: "Enjoy it for a minute. Then solve the problem.", scores: { speedway: 1 } },
+                    { text: "Retrace. Find where it went wrong.", scores: { mx: 1 } },
+                    { text: "Keep moving. You'll hit something eventually.", scores: { rally: 1 } },
+                    { text: "Call someone. Why struggle solo?", scores: { fmx: 1 } }
+                ]
+            },
+            {
+                q: "Ideal night:",
+                answers: [
+                    { text: "Same pub. Same people. You know exactly what you're getting.", scores: { speedway: 1 } },
+                    { text: "Somewhere new. Could be terrible. Could be legendary.", scores: { rally: 1 } },
+                    { text: "Big energy. Lots of people. Full chaos.", scores: { fmx: 1 } },
+                    { text: "Small crew. Good chat. Home before it gets messy.", scores: { mx: 1 } }
+                ]
+            },
+            {
+                q: "You failed at something. Publicly. You:",
+                answers: [
+                    { text: "Replaying it for days. Extracting every lesson.", scores: { mx: 1 } },
+                    { text: "Shrug. Failure's just feedback.", scores: { speedway: 1 } },
+                    { text: "Already planning round two. This isn't finished.", scores: { rally: 1 } },
+                    { text: "Laughing about it. It's a story now.", scores: { fmx: 1 } }
+                ]
+            }
+        ];
+
+        const results = {
+            mx: {
+                title: "MX / MXGP",
+                description: "You don't hope. You PREPARE. While everyone else is talking about what they're gonna do, you've already done the laps. 35 minutes of war against 39 other animals who want it just as bad - and you're ready because you PUT IN THE WORK. Gate drops. Chaos erupts. You execute. That's not luck. That's reps. That's film study at midnight. That's one more moto when your body's screaming to stop. You're not here to participate. You're here to TAKE what's yours.",
+                athletes: "Tim Gajser. Romain Febvre. Jorge Prado.",
+                share: "I'M MX. 35 minutes. 40 riders. One gate. Preparation meets violence. 🟢⚫ #DirtDNA"
+            },
+            fmx: {
+                title: "FREESTYLE MOTOCROSS",
+                description: "Safe is for people who want to be forgotten. You'd rather eat dirt trying something no one's ever landed than win doing the same trick everyone's seen a thousand times. The progression never stops. The trick that got a gold medal five years ago is a warm-up now - and you're already thinking about what comes NEXT. You need the cameras rolling, the crowd holding their breath, and the freedom to send it into territory that scares everyone watching. First doesn't mean shit if it's boring.",
+                athletes: "Jackson Strong. Axell Hodges. Josh Hill.",
+                share: "I'M FMX. Safe is boring. Send it or forget it. 🟢⚫ #DirtDNA"
+            },
+            rally: {
+                title: "RALLY RAID",
+                description: "Everyone else needs comfort. Certainty. A plan that makes sense. You need a HORIZON. Two weeks through terrain that wants to kill you. Navigating by paper while your body screams for sleep. Fixing your own machine at 2am because there's no one else coming. The suffering isn't something you tolerate - it's THE POINT. It's the filter that separates tourists from the ones who actually BELONG out there. You finish when you finish. Quitting isn't in the code.",
+                athletes: "Ricky Brabec. Ross Branch. Adrien Van Beveren.",
+                share: "I'M RALLY RAID. Two weeks. One horizon. No quit. 🟢⚫ #DirtDNA"
+            },
+            speedway: {
+                title: "SPEEDWAY",
+                description: "No brakes. No gears. No margin. Just 60 seconds of pure commitment on a machine that's trying to throw you into the fence. While everyone else overcomplicates everything, you've stripped it down to what actually MATTERS - throttle, timing, and the balls to slide into a corner at 70mph knowing there's no safety net. You don't need time to think. You don't WANT time to think. See the gap. Hit the gap. GONE.",
+                athletes: "Tai Woffinden. Dan Bewley. Freddie Lindgren.",
+                share: "I'M SPEEDWAY. No brakes. No gears. No hesitation. 🟢⚫ #DirtDNA"
+            }
+        };
+
+        // State
+        let currentQuiz = null;
+        let currentQuestion = 0;
+        let scores = { mx: 0, fmx: 0, rally: 0, speedway: 0 };
+        let selectedAnswer = null;
+
+        // Functions
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startQuiz(quizNumber) {
+            currentQuiz = quizNumber;
+            currentQuestion = 0;
+            scores = { mx: 0, fmx: 0, rally: 0, speedway: 0 };
+            selectedAnswer = null;
+            
+            document.getElementById('quiz-label').textContent = quizNumber === 1 ? 'DIRT DNA' : 'FIND YOUR RACE';
+            
+            showScreen('question-screen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const questions = currentQuiz === 1 ? quiz1Questions : quiz2Questions;
+            const question = questions[currentQuestion];
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('question-counter').textContent = `${currentQuestion + 1}/${questions.length}`;
+            
+            // Update question text
+            document.getElementById('question-text').textContent = question.q;
+            
+            // Render shuffled answers
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+            
+            const shuffledAnswers = shuffleArray(question.answers);
+            shuffledAnswers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span>${answer.text}`;
+                btn.onclick = () => handleAnswer(answer, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(answer, btn) {
+            if (selectedAnswer) return;
+            
+            selectedAnswer = answer;
+            
+            // Style buttons
+            document.querySelectorAll('.answer-btn').forEach(b => {
+                b.disabled = true;
+                if (b !== btn) b.classList.add('faded');
+            });
+            btn.classList.add('selected');
+            
+            // Update scores
+            Object.keys(answer.scores).forEach(key => {
+                scores[key] += answer.scores[key];
+            });
+            
+            // Next question or results
+            setTimeout(() => {
+                const questions = currentQuiz === 1 ? quiz1Questions : quiz2Questions;
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    selectedAnswer = null;
+                    renderQuestion();
+                } else {
+                    showResults();
+                }
+            }, 400);
+        }
+
+        function getResult() {
+            const maxScore = Math.max(...Object.values(scores));
+            const winner = Object.keys(scores).find(key => scores[key] === maxScore);
+            return { key: winner, ...results[winner] };
+        }
+
+        function showResults() {
+            const result = getResult();
+            
+            document.getElementById('result-title').textContent = result.title;
+            document.getElementById('result-description').textContent = result.description;
+            document.getElementById('result-athletes').textContent = result.athletes;
+            document.getElementById('share-text').textContent = result.share;
+            
+            // Render scores
+            const scoresGrid = document.getElementById('scores-grid');
+            scoresGrid.innerHTML = '';
+            Object.entries(scores).forEach(([key, value]) => {
+                const div = document.createElement('div');
+                div.className = 'score-item';
+                div.innerHTML = `
+                    <div class="score-value">${value}</div>
+                    <div class="score-label">${key}</div>
+                `;
+                scoresGrid.appendChild(div);
+            });
+            
+            showScreen('results-screen');
+        }
+
+        function shareResult() {
+            const result = getResult();
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Dirt DNA Result',
+                    text: result.share,
+                    url: window.location.href
+                }).catch(() => {
+                    copyToClipboard(result.share);
+                });
+            } else {
+                copyToClipboard(result.share);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(() => {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Copied to clipboard!');
+            });
+        }
+
+        function resetQuiz() {
+            currentQuiz = null;
+            currentQuestion = 0;
+            scores = { mx: 0, fmx: 0, rally: 0, speedway: 0 };
+            selectedAnswer = null;
+            showScreen('landing-screen');
+        }
+    </script>
+</body>
+</html>
