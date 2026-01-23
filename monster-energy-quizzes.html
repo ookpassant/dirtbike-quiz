@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monster Energy 2-Wheel Quizzes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 3px solid #95D600;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #95D600;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-selector {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+        
+        .quiz-card {
+            background: linear-gradient(145deg, #1a1a1a, #252525);
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 30px;
+            width: 340px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-card:hover {
+            border-color: #95D600;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(149, 214, 0, 0.2);
+        }
+        
+        .quiz-card h2 {
+            color: #95D600;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .quiz-card p {
+            color: #aaa;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .quiz-card .meta {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .quiz-card .meta span {
+            color: #95D600;
+        }
+        
+        /* Quiz Interface */
+        .quiz-container {
+            display: none;
+            padding: 40px 20px;
+        }
+        
+        .quiz-container.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            background: #333;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: #95D600;
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        
+        .question-counter {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .question {
+            background: linear-gradient(145deg, #1a1a1a, #222);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .question h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #252525;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            border-color: #95D600;
+            background: #2a2a2a;
+        }
+        
+        .option.selected {
+            border-color: #95D600;
+            background: rgba(149, 214, 0, 0.1);
+        }
+        
+        .option-letter {
+            background: #333;
+            color: #95D600;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        
+        .option.selected .option-letter {
+            background: #95D600;
+            color: #000;
+        }
+        
+        /* Results */
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .result-card {
+            background: linear-gradient(145deg, #1a1a1a, #252525);
+            border: 3px solid #95D600;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .result-card h2 {
+            color: #95D600;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .result-card .description {
+            color: #ccc;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+        
+        .athlete-match {
+            background: #1a1a1a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .athlete-match h4 {
+            color: #95D600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .athlete-match p {
+            color: #fff;
+            font-size: 1.1rem;
+        }
+        
+        .btn {
+            background: #95D600;
+            color: #000;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            background: #a8e600;
+            transform: scale(1.02);
+        }
+        
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .back-btn:hover {
+            color: #95D600;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .quiz-card {
+                width: 100%;
+            }
+            
+            .question h3 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Landing Page -->
+        <div id="landing">
+            <div class="header">
+                <h1>Unleash The Beast</h1>
+                <p>Two quizzes. Five questions. No wrong answers.</p>
+            </div>
+            
+            <div class="quiz-selector">
+                <div class="quiz-card" onclick="startQuiz('dna')">
+                    <h2>🧬 What's Your Dirt DNA?</h2>
+                    <p>Find out which Monster athlete matches your mindset. Calculated killer or full send chaos?</p>
+                    <div class="meta"><span>5 questions</span> • Know yourself</div>
+                </div>
+                
+                <div class="quiz-card" onclick="startQuiz('race')">
+                    <h2>🏁 Find Your Race</h2>
+                    <p>MXGP. Speedway. Rally Raid. FMX. Which one's calling your name?</p>
+                    <div class="meta"><span>5 questions</span> • Find your fix</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quiz 1: Dirt DNA -->
+        <div id="quiz-dna" class="quiz-container">
+            <button class="back-btn" onclick="goHome()">← Back</button>
+            <div class="progress-bar"><div class="progress-fill" id="progress-dna"></div></div>
+            <div class="question-counter" id="counter-dna">1 / 5</div>
+            <div id="questions-dna"></div>
+        </div>
+        
+        <!-- Quiz 2: Find Your Race -->
+        <div id="quiz-race" class="quiz-container">
+            <button class="back-btn" onclick="goHome()">← Back</button>
+            <div class="progress-bar"><div class="progress-fill" id="progress-race"></div></div>
+            <div class="question-counter" id="counter-race">1 / 5</div>
+            <div id="questions-race"></div>
+        </div>
+        
+        <!-- Results -->
+        <div id="results-dna" class="results"></div>
+        <div id="results-race" class="results"></div>
+    </div>
+
+    <script>
+        // QUIZ 1: DIRT DNA - Who are you?
+        const dnaQuestions = [
+            {
+                question: "You're losing an argument you know you're right about. What do you do?",
+                options: [
+                    { text: "Lay out the facts. Calmly. Until they can't argue anymore.", type: "methodical" },
+                    { text: "Get louder. If they won't listen to logic, they'll listen to energy.", type: "instinct" },
+                    { text: "Let them think they've won. I'll be proven right eventually.", type: "survivor" },
+                    { text: "Ask what I'm missing. Maybe I'm wrong about something.", type: "student" }
+                ]
+            },
+            {
+                question: "Someone you respect tells you you're not ready. How do you take it?",
+                options: [
+                    { text: "They're probably right. I'll come back when I've done the work.", type: "methodical" },
+                    { text: "Only one way to find out if they're wrong.", type: "instinct" },
+                    { text: "Noted. I'll do it anyway and prove them wrong later.", type: "survivor" },
+                    { text: "What specifically? I want to know what to fix.", type: "student" }
+                ]
+            },
+            {
+                question: "Pick a compliment.",
+                options: [
+                    { text: "\"You make hard things look effortless.\"", type: "methodical" },
+                    { text: "\"You're the first person I'd call for something stupid.\"", type: "instinct" },
+                    { text: "\"I don't know how you're still standing.\"", type: "survivor" },
+                    { text: "\"You're better than you were last year.\"", type: "student" }
+                ]
+            },
+            {
+                question: "What's your relationship with fear?",
+                options: [
+                    { text: "I've prepared enough that fear doesn't show up.", type: "methodical" },
+                    { text: "Fear's just excitement with bad PR.", type: "instinct" },
+                    { text: "We know each other well. I just don't let it drive.", type: "survivor" },
+                    { text: "Fear tells me where I need to grow.", type: "student" }
+                ]
+            },
+            {
+                question: "You've got one shot at something that matters. What's your move?",
+                options: [
+                    { text: "Stick to the plan. The plan exists for a reason.", type: "methodical" },
+                    { text: "Feel it out. Plans are for people who don't trust themselves.", type: "instinct" },
+                    { text: "Survive round one. Then figure out round two.", type: "survivor" },
+                    { text: "Do what I've practised, but stay open to adjusting.", type: "student" }
+                ]
+            }
+        ];
+
+        // QUIZ 2: FIND YOUR RACE - What do you watch?
+        const raceQuestions = [
+            {
+                question: "You're planning a road trip. What matters most?",
+                options: [
+                    { text: "The destination. I want to get somewhere worth being.", type: "mxgp" },
+                    { text: "The journey. The longer and harder, the better.", type: "rally" },
+                    { text: "Getting there fast. No stopping, no messing about.", type: "speedway" },
+                    { text: "The detours. The weird stuff nobody else would find.", type: "fmx" }
+                ]
+            },
+            {
+                question: "Pick a night out.",
+                options: [
+                    { text: "All-day festival. Pace yourself, it's a marathon.", type: "mxgp" },
+                    { text: "Week-long expedition. No phone signal. Figure it out.", type: "rally" },
+                    { text: "One club, one night. Intense, loud, done by midnight.", type: "speedway" },
+                    { text: "House party that turns into something legendary.", type: "fmx" }
+                ]
+            },
+            {
+                question: "What's more impressive?",
+                options: [
+                    { text: "Someone who wins because they never make mistakes.", type: "mxgp" },
+                    { text: "Someone who finishes something that should've destroyed them.", type: "rally" },
+                    { text: "Someone who wins by millimetres when it all comes down to one moment.", type: "speedway" },
+                    { text: "Someone who does something nobody thought was possible.", type: "fmx" }
+                ]
+            },
+            {
+                question: "You've got to fight someone. Pick your arena.",
+                options: [
+                    { text: "Outdoor. Natural terrain. Let the environment decide.", type: "mxgp" },
+                    { text: "Middle of nowhere. Whoever survives wins.", type: "rally" },
+                    { text: "Cage match. Nowhere to hide. Just you and them.", type: "speedway" },
+                    { text: "Anywhere with a crowd. Make it a show.", type: "fmx" }
+                ]
+            },
+            {
+                question: "What pisses you off most?",
+                options: [
+                    { text: "People who don't respect the craft. Do the work.", type: "mxgp" },
+                    { text: "People who quit when it gets hard.", type: "rally" },
+                    { text: "People who hesitate. Commit or get out.", type: "speedway" },
+                    { text: "People who play it safe. What's the point?", type: "fmx" }
+                ]
+            }
+        ];
+
+        // DNA Results - Monster tone
+        const dnaResults = {
+            methodical: {
+                title: "The Assassin",
+                description: "Cold. Calculated. Ruthless. You don't hope for results—you engineer them. While everyone else is reacting, you're three moves ahead. Championships aren't won on talent. They're won on preparation. You know that.",
+                athlete: "Tim Gajser",
+                athleteDesc: "5x MXGP World Champion. 52 GP wins. Doesn't beat you with flashy moves—beats you by never making mistakes."
+            },
+            instinct: {
+                title: "The Wildcard",
+                description: "You don't overthink it. You just go. Some people call it reckless. You call it living. When the moment comes, you trust your gut—and your gut hasn't let you down yet. That's why people can't take their eyes off you.",
+                athlete: "Andre Villa",
+                athleteDesc: "First double backflip in competition. Norwegian FMX legend. Doesn't play it safe. Never has."
+            },
+            survivor: {
+                title: "The Unkillable",
+                description: "You've been through things that would end most people. But you're still here. Still showing up. Your greatest weapon isn't talent—it's the refusal to stay down. They can beat you. They can't break you.",
+                athlete: "Tai Woffinden",
+                athleteDesc: "3x Speedway World Champion. Lost his dad, went through hell, came back to make history. Still fighting."
+            },
+            student: {
+                title: "The Evolution",
+                description: "You're never finished. Every setback is data. Every win is a stepping stone. You learn from everyone—above you, beside you, behind you. The greats don't just have talent. They have hunger. You've got both.",
+                athlete: "Tosha Schareina",
+                athleteDesc: "Honda HRC Rally. Raced Dakar with a broken collarbone. Getting faster every single year."
+            }
+        };
+
+        // Race Results - Monster tone
+        const raceResults = {
+            mxgp: {
+                title: "MXGP",
+                description: "The FIM Motocross World Championship. Factory teams, world-class riders, and the most brutal tracks on the planet. 35 minutes plus two laps of flat-out racing, twice in one day. No hiding. No excuses. Just results.",
+                watchNext: "MXGP World Championship",
+                athletes: "Tim Gajser, Maxime Renaux — Monster Energy Yamaha Factory MXGP"
+            },
+            rally: {
+                title: "Rally Raid",
+                description: "Two weeks. Thousands of kilometres. Desert, dunes, mountains, and whatever else the route throws at you. Rally Raid isn't a race—it's a war of attrition. Survive the journey. Then we'll talk about winning.",
+                watchNext: "Dakar Rally • Rallye du Maroc • Abu Dhabi Desert Challenge",
+                athletes: "Adrien Van Beveren, Tosha Schareina — Honda HRC | Ross Branch — Hero MotoSports"
+            },
+            speedway: {
+                title: "Speedway",
+                description: "No brakes. No gears. Four riders, four laps, pure chaos on shale. Speedway is motorsport stripped to the bone—raw, fast, and unforgiving. Massive in Poland and the UK. Once you're in, you're hooked.",
+                watchNext: "FIM Speedway Grand Prix",
+                athletes: "Tai Woffinden, Dan Bewley, Freddie Lindgren, Patryk Dudek"
+            },
+            fmx: {
+                title: "Freestyle Motocross",
+                description: "50 feet in the air. Backflips, double grabs, tricks nobody's ever landed. FMX is where athletes push the absolute limits of what's physically possible. Every competition could witness history. Or disaster.",
+                watchNext: "X Games FMX • Nitro World Games • Monster FMX demos at MXGP",
+                athletes: "Andre Villa, Julien Vanstippen — plus global roster at European events"
+            }
+        };
+
+        let currentQuiz = null;
+        let currentQuestion = 0;
+        let answers = {};
+
+        function startQuiz(type) {
+            currentQuiz = type;
+            currentQuestion = 0;
+            answers = {};
+            
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('quiz-' + type).classList.add('active');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const questions = currentQuiz === 'dna' ? dnaQuestions : raceQuestions;
+            const q = questions[currentQuestion];
+            const containerId = 'questions-' + currentQuiz;
+            
+            // Update progress
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress-' + currentQuiz).style.width = progress + '%';
+            document.getElementById('counter-' + currentQuiz).textContent = 
+                `${currentQuestion + 1} / ${questions.length}`;
+            
+            let html = `
+                <div class="question">
+                    <h3>${q.question}</h3>
+                    <div class="options">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                html += `
+                    <div class="option" onclick="selectOption('${opt.type}', this)">
+                        <span class="option-letter">${letters[i]}</span>
+                        <span>${opt.text}</span>
+                    </div>
+                `;
+            });
+            
+            html += '</div></div>';
+            document.getElementById(containerId).innerHTML = html;
+        }
+
+        function selectOption(type, element) {
+            // Visual feedback
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            // Record answer
+            answers[type] = (answers[type] || 0) + 1;
+            
+            // Next question after brief delay
+            setTimeout(() => {
+                const questions = currentQuiz === 'dna' ? dnaQuestions : raceQuestions;
+                currentQuestion++;
+                
+                if (currentQuestion >= questions.length) {
+                    showResults();
+                } else {
+                    renderQuestion();
+                }
+            }, 400);
+        }
+
+        function showResults() {
+            document.getElementById('quiz-' + currentQuiz).classList.remove('active');
+            
+            // Find dominant type
+            let maxType = null;
+            let maxCount = 0;
+            for (let type in answers) {
+                if (answers[type] > maxCount) {
+                    maxCount = answers[type];
+                    maxType = type;
+                }
+            }
+            
+            const results = currentQuiz === 'dna' ? dnaResults : raceResults;
+            const result = results[maxType];
+            
+            let html = `
+                <div class="result-card">
+                    <h2>${result.title}</h2>
+                    <p class="description">${result.description}</p>
+            `;
+            
+            if (currentQuiz === 'dna') {
+                html += `
+                    <div class="athlete-match">
+                        <h4>Your Monster Match</h4>
+                        <p><strong>${result.athlete}</strong></p>
+                        <p style="color: #888; font-size: 0.95rem; margin-top: 8px;">${result.athleteDesc}</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="athlete-match">
+                        <h4>Start Here</h4>
+                        <p>${result.watchNext}</p>
+                        <p style="color: #888; font-size: 0.95rem; margin-top: 8px;">${result.athletes}</p>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    <button class="btn" onclick="goHome()">Go Again</button>
+                </div>
+            `;
+            
+            document.getElementById('results-' + currentQuiz).innerHTML = html;
+            document.getElementById('results-' + currentQuiz).classList.add('active');
+        }
+
+        function goHome() {
+            document.querySelectorAll('.quiz-container, .results').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById('landing').style.display = 'block';
+            currentQuiz = null;
+            currentQuestion = 0;
+            answers = {};
+        }
+    </script>
+</body>
+</html>
